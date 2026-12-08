@@ -1,196 +1,163 @@
-import java.util.ArrayList;
-import java.util.Scanner;
 import java.util.Arrays;
-import java.util.InputMismatchException;
+import java.util.List;
+import java.util.Map;
+import java.util.Scanner;
 
-public class Main{
-   private  static ArrayList<Expence> expences = new ArrayList<>();
+public class Main {
+
     public static void main(String[] args) {
+        ExpenseManager manager = new ExpenseManager();
         Scanner scanner = new Scanner(System.in);
         boolean running = true;
-    System.out.println("DECEMBERE EXPENCES ");
-   while (running) {   
 
-   System.out.println("choose your operation ");
-   System.out.println(" 1-add an expence \n 2-delete an expence \n 3-modify an expence \n 4-show all expences \n 5-show totals \n 6-Exit");
-   int choice = readInt(scanner);
+        System.out.println("=== DECEMBER EXPENSES ===");
 
-    switch (choice) {
-        case 1 :
-                Expence expence1 = createExpence(scanner);
-                try {
-                addExpence(expence1);
-                System.out.println("Expence added!");
-            } catch (IllegalArgumentException e) {
-                System.out.println("Error: " + e.getMessage());
-            }
-            break;
-        case 2:
-            if (expences.isEmpty()) {
-                System.out.println("No expenses to delete.");
-                break;
-            }
+        while (running) {
+            printMenu();
+            int choice = readInt(scanner, "Choose your operation: ");
 
-            for (int i = 0; i < expences.size(); i++) {
-                 System.out.println(i + " - " + expences.get(i));
-            }
-
-            boolean inRange = true;
-            while (inRange) {
-            System.out.println("Enter the index of the expence to delete ");
-            int index = readInt(scanner);
-            
-            if (index<0 || index>= expences.size()) {
-                System.out.println("invalid index ");
-            }else{
-            expences.remove(index);
-            System.out.println(" expence deleted ");
-            inRange = false;
-            }
-            }
-            break;
-        
-        case 3:
-            if (expences.isEmpty()) {
-                System.out.println(" nothing yet here to modify");
-                break;
-            }
-            for(int i = 0 ; i <= (expences.size()-1) ; i++){
-                System.out.println(i + " " + expences.get(i));
-            }
-            boolean Range = true;
-            while (Range) {
-                System.out.print("Enter the index of the expense to modify: ");
-                int index = readInt(scanner);
-
-                if (index < 0 || index >= expences.size()) {
-                    System.out.println("Invalid index. Try again.");
-                } else { 
-                    System.out.println("Enter the modified version : ");
-                    Expence expenceModificated = createExpence(scanner);
-                    expences.set(index, expenceModificated);
-                    Range = false;
+            switch (choice) {
+                case 1 -> {
+                    Expense expense = promptForExpense(scanner);
+                    manager.addExpense(expense);
+                    System.out.println("Expense added!");
                 }
-            }
-
-            break;
-            
-        case 4:
-            if(expences.isEmpty()){
-                System.out.println("nothing yet to show");
-            }
-            for (Expence expence : expences) {
-                System.out.println(expence.toString());
-                
-            }
-            break;
-        case 5 :
-            if(expences.isEmpty()){
-                System.out.println("nothing here yet ");
-                break;
-            }
-            double total = 0;
-            for (Expence expence : expences) {
-                total += expence.getAmount();
-            }
-            System.out.println(" the total spending is : " + total );
-            System.out.println("BREAKDOWN BY CATEGORY ");
-            for (Category catg : Category.values()) {
-                double categorieTotal = 0;
-                for (Expence expence : expences) {
-                    if (expence.getCategory() == catg) {
-                        categorieTotal += expence.getAmount();
-                    }
+                case 2 -> handleDelete(manager, scanner);
+                case 3 -> handleModify(manager, scanner);
+                case 4 -> displayExpenses(manager);
+                case 5 -> displayTotals(manager);
+                case 6 -> {
+                    System.out.println("Exiting...");
+                    running = false;
                 }
-                System.out.println(catg + "'s total is " + categorieTotal);
-                
+                default -> System.out.println("Invalid option. Please try 1-6.");
             }
-            break;
-           
-        case 6 :
-            System.out.println("Exiting .. ");
-            running = false;
-            break;
-        default:
-            System.out.println("Invalid option try 1-5");
+        }
+        scanner.close();
     }
-}
-    
-    scanner.close();
-}
-public static void addExpence(Expence expence){
-    if(expence.getAmount() <=0){
-        throw new IllegalArgumentException("Expence amount must be greater than 0 ");
+
+    private static void printMenu() {
+        System.out.println("\n1 - Add an expense");
+        System.out.println("2 - Delete an expense");
+        System.out.println("3 - Modify an expense");
+        System.out.println("4 - Show all expenses");
+        System.out.println("5 - Show totals");
+        System.out.println("6 - Exit");
     }
-    expences.add(expence);
-}
-public static Expence createExpence(Scanner scanner){
-            System.out.println("what is the item ?");
-            String item = scanner.nextLine();
 
-            double amount;
-             while (true) {
-                System.out.println("what is the amount ? ");
-                amount = readDouble(scanner);
+    private static Expense promptForExpense(Scanner scanner) {
+        String item;
+        while (true) {
+            System.out.print("What is the item? ");
+            item = scanner.nextLine().trim();
+            if (!item.isEmpty()) break;
+            System.out.println("Item name cannot be empty.");
+        }
 
-                if (amount > 0) {
-                    break;
-                }
-                System.out.println("Amount must be greater than 0. Please try again.");
+        double amount;
+        while (true) {
+            amount = readDouble(scanner, "What is the amount? ");
+            if (amount > 0) break;
+            System.out.println("Amount must be greater than 0. Please try again.");
+        }
+
+        Category category = readEnum(scanner, Category.class, "What category does it belong to?");
+        PaymentMethod payment = readEnum(scanner, PaymentMethod.class, "Choose your payment method:");
+
+        return new Expense(item, category, amount, payment);
+    }
+
+    private static void handleDelete(ExpenseManager manager, Scanner scanner) {
+        if (manager.isEmpty()) {
+            System.out.println("No expenses to delete.");
+            return;
+        }
+        displayExpenses(manager);
+        int index = readValidIndex(scanner, manager.getExpenses().size(), "Enter the index of the expense to delete: ");
+        manager.deleteExpense(index);
+        System.out.println("Expense deleted.");
+    }
+
+    private static void handleModify(ExpenseManager manager, Scanner scanner) {
+        if (manager.isEmpty()) {
+            System.out.println("Nothing yet to modify.");
+            return;
+        }
+        displayExpenses(manager);
+        int index = readValidIndex(scanner, manager.getExpenses().size(), "Enter the index of the expense to modify: ");
+        System.out.println("Enter the modified version:");
+        Expense updated = promptForExpense(scanner);
+        manager.modifyExpense(index, updated);
+        System.out.println("Expense updated.");
+    }
+
+    private static void displayExpenses(ExpenseManager manager) {
+        if (manager.isEmpty()) {
+            System.out.println("Nothing yet to show.");
+            return;
+        }
+        List<Expense> list = manager.getExpenses();
+        for (int i = 0; i < list.size(); i++) {
+            System.out.println(i + " - " + list.get(i));
+        }
+    }
+
+    private static void displayTotals(ExpenseManager manager) {
+        if (manager.isEmpty()) {
+            System.out.println("Nothing here yet.");
+            return;
+        }
+        System.out.printf("Total spending: $%.2f%n", manager.getTotalExpense());
+        System.out.println("BREAKDOWN BY CATEGORY:");
+        for (Map.Entry<Category, Double> entry : manager.getTotalsByCategory().entrySet()) {
+            System.out.printf("  %s: $%.2f%n", entry.getKey(), entry.getValue());
+        }
+    }
+
+    private static int readValidIndex(Scanner scanner, int size, String prompt) {
+        while (true) {
+            int index = readInt(scanner, prompt);
+            if (index >= 0 && index < size) {
+                return index;
             }
+            System.out.println("Invalid index. Please enter a number between 0 and " + (size - 1) + ".");
+        }
+    }
 
-            System.out.println("What category it belongs to ?" + Arrays.toString(Category.values()));
-            Category category = readCategory(scanner);
-            
-            System.out.println("choose your payement method " + Arrays.toString(PayementMethod.values()));
-            PayementMethod payment = readPaymentMethod(scanner);
+    private static int readInt(Scanner scanner, String prompt) {
+        while (true) {
+            System.out.print(prompt);
+            String input = scanner.nextLine().trim();
+            try {
+                return Integer.parseInt(input);
+            } catch (NumberFormatException e) {
+                System.out.println("Please enter a valid whole number.");
+            }
+        }
+    }
 
-        return new Expence(item, category, amount, payment);
-}
-public static int readInt(Scanner scanner){
-    while (true) {
-       try {
-        int input = scanner.nextInt();
-         scanner.nextLine();
-         return input;
-    } catch (InputMismatchException e) {
-        scanner.nextLine();
-        System.out.println("Please enter a valid number");
-    }  
+    private static double readDouble(Scanner scanner, String prompt) {
+        while (true) {
+            System.out.print(prompt);
+            String input = scanner.nextLine().trim();
+            try {
+                return Double.parseDouble(input);
+            } catch (NumberFormatException e) {
+                System.out.println("Please enter a valid decimal number.");
+            }
+        }
     }
-}
-public static double readDouble(Scanner scanner){
-    while (true) {
-       try {
-        double input = scanner.nextDouble();
-         scanner.nextLine();
-         return input;
-    } catch (InputMismatchException e) {
-        scanner.nextLine();
-        System.out.println("Please enter a valid number");
-    }  
-    }
-}
-public static Category readCategory(Scanner scanner){
-    while (true) {
-    try {
-        String value = scanner.nextLine().trim().toUpperCase();
-        return Category.valueOf(value);
-    } catch (IllegalArgumentException e) {
-        System.out.println("Please enter a valid category");
-    }   
-    }
-    
-}
-public static PayementMethod readPaymentMethod(Scanner scanner) {
-    while (true) {
-        try {
+
+    private static <T extends Enum<T>> T readEnum(Scanner scanner, Class<T> enumClass, String prompt) {
+        T[] constants = enumClass.getEnumConstants();
+        while (true) {
+            System.out.println(prompt + " " + Arrays.toString(constants));
             String value = scanner.nextLine().trim().toUpperCase();
-            return PayementMethod.valueOf(value);
-        } catch (IllegalArgumentException e) {
-            System.out.println("Please enter a valid payment method: " + Arrays.toString(PayementMethod.values()));
+            try {
+                return Enum.valueOf(enumClass, value);
+            } catch (IllegalArgumentException e) {
+                System.out.println("Invalid choice. Options: " + Arrays.toString(constants));
+            }
         }
     }
 }
-}
-

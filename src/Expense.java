@@ -1,13 +1,13 @@
 import java.time.LocalDate;
 
-public class Expence {
+public class Expense {
     private String date;
     private String item;
     private double amount;
     private Category category;
-    private PayementMethod payment;
+    private PaymentMethod payment;
 
-   public Expence(String item , Category category , double amount , PayementMethod payment){
+   public Expense(String item , Category category , double amount , PaymentMethod payment){
     this.item = item;
     this.amount = amount;
     this.category = category;
@@ -30,7 +30,7 @@ public class Expence {
    public String getItem() {
        return item;
    }
-   public PayementMethod getPayment() {
+   public PaymentMethod getPayment() {
        return payment;
    }
    @Override
