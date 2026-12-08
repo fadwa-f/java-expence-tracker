@@ -1,8 +1,7 @@
 
 # Java Expense Tracker
 
-A console-based expense tracking application developed
-using Java.
+A console-based expense tracking application developed using Java.
 
 ## Features
 
@@ -12,24 +11,48 @@ using Java.
 - Display all expenses
 - Calculate total spending
 - Display spending breakdown by category
-- Validate user inputs
-- Handle invalid input using exception handling
+- Input validation
+- Generic enum input handling
+- Exception handling
+
+## Project Structure
+
+```text
+src/
+├── Main.java
+├── Expense.java
+├── ExpenseManager.java
+├── Category.java
+└── PaymentMethod.java
+```
+
+## Architecture
+
+The application separates user interaction from expense management logic.
+
+- **Main.java:** Handles user interaction and menu navigation.
+- **ExpenseManager.java:** Manages expense operations and calculations.
+- **Expense.java:** Represents an individual expense.
+- **Category.java:** Defines expense categories.
+- **PaymentMethod.java:** Defines available payment methods.
 
 ## Technologies
 
 - Java
-- ArrayList
+- Object-Oriented Programming (OOP)
+- ArrayList and Collections
 - Enums
-- Scanner
+- Generics
 - Exception Handling
 
-## Current Storage
+## Data Storage
 
-Currently, expenses are stored in an ArrayList.
+Currently, expenses are stored in memory using an ArrayList.
 Data is not persistent between application executions.
 
 ## Future Improvements
 
-- Implement persistent data storage using Excel.
-- Improve the user interface.
-- Add expense filtering and reporting.
+- Excel integration for persistent data storage.
+- Expense searching and filtering.
+- Monthly financial reports.
+- Unit testing with JUnit.
