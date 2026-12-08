@@ -1,0 +1,3 @@
+public enum Category {
+   FOOD, TRANSPORTATION, BILLS, GROCERIES, RENT, DINING, CLOTHES 
+}
